@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from collections import Counter, defaultdict
 from datetime import UTC, date, datetime, time, timedelta
 from itertools import pairwise
-from os.path import realpath
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -264,10 +264,11 @@ def markdown_report(result: dict) -> str:
 
 def ruta_del_proyecto(ruta: Path) -> Path:
     """Resuelve la ruta y comprueba que permanece dentro del proyecto."""
-    ruta_canonica = Path(realpath(ruta))
-    if not ruta_canonica.is_relative_to(ROOT):
+    ruta_canonica = os.path.realpath(ruta)
+    raiz = os.path.realpath(ROOT)
+    if ruta_canonica != raiz and not ruta_canonica.startswith(raiz + os.sep):
         raise ValueError("La ruta debe estar dentro del proyecto.")
-    return ruta_canonica
+    return Path(ruta_canonica)
 
 
 def main() -> int:
