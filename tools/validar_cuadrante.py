@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from collections import Counter, defaultdict
 from datetime import UTC, date, datetime, time, timedelta
 from itertools import pairwise
@@ -261,6 +262,15 @@ def markdown_report(result: dict) -> str:
     return "\n".join(lines)
 
 
+def ruta_del_proyecto(ruta: Path) -> Path:
+    """Resuelve la ruta y comprueba que permanece dentro del proyecto."""
+    ruta_canonica = os.path.realpath(ruta)
+    raiz = os.path.realpath(ROOT)
+    if ruta_canonica != raiz and not ruta_canonica.startswith(raiz + os.sep):
+        raise ValueError("La ruta debe estar dentro del proyecto.")
+    return Path(ruta_canonica)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -271,10 +281,12 @@ def main() -> int:
     )
     args = parser.parse_args()
     try:
-        result = validate(json.loads(args.archivo.read_text(encoding="utf-8")))
-    except (OSError, json.JSONDecodeError) as exc:
+        archivo = ruta_del_proyecto(args.archivo)
+        datos = json.loads(archivo.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
         print(f"FORMATO: {exc}")
         return 1
+    result = validate(datos)
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(markdown_report(result), encoding="utf-8")
