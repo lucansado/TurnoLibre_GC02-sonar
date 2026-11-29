@@ -291,10 +291,10 @@ def main() -> int:
         try:
             report_path = ruta_del_proyecto(args.report)
             report_path.parent.mkdir(parents=True, exist_ok=True)
+            report_path.write_text(markdown_report(result), encoding="utf-8")
         except (OSError, ValueError) as exc:
             print(f"INFORME: {exc}")
             return 1
-        args.report.write_text(markdown_report(result), encoding="utf-8")
     print(
         f"{'CORRECTO' if result['ok'] else 'ERROR'}: {result['employees']} empleados, "
         f"{result['assignments']} asignaciones, {result['days']} fechas"

@@ -89,6 +89,15 @@ def test_el_comprobador_crea_el_directorio_de_informes(proyecto_cli, monkeypatch
     assert informe.parent.is_dir()
 
 
+def test_el_comprobador_escribe_el_informe_en_el_proyecto(proyecto_cli, monkeypatch):
+    informe = proyecto_cli / "informes/cuadrante.md"
+    monkeypatch.chdir(proyecto_cli)
+    monkeypatch.setattr(sys, "argv", ["validar_cuadrante.py", "--report", "informes/cuadrante.md"])
+
+    assert validator.main() == 0
+    assert "240" in informe.read_text(encoding="utf-8")
+
+
 def test_falta_cobertura(data):
     del data["asignaciones"][0]
     assert_rejected(data, "RN-04")
