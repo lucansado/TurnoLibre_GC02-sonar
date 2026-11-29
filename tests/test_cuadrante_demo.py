@@ -72,6 +72,23 @@ def test_el_comprobador_lee_el_cuadrante_del_proyecto(proyecto_cli, monkeypatch,
     assert "240 asignaciones" in capsys.readouterr().out
 
 
+def test_el_comprobador_no_crea_directorios_fuera_del_proyecto(proyecto_cli, monkeypatch, capsys):
+    informe = proyecto_cli.parent / "informes" / "cuadrante.md"
+    monkeypatch.setattr(sys, "argv", ["validar_cuadrante.py", "--report", str(informe)])
+
+    assert validator.main() == 1
+    assert not informe.parent.exists()
+    assert "INFORME: La ruta debe estar dentro del proyecto." in capsys.readouterr().out
+
+
+def test_el_comprobador_crea_el_directorio_de_informes(proyecto_cli, monkeypatch):
+    informe = proyecto_cli / "informes/cuadrante.md"
+    monkeypatch.setattr(sys, "argv", ["validar_cuadrante.py", "--report", str(informe)])
+
+    assert validator.main() == 0
+    assert informe.parent.is_dir()
+
+
 def test_falta_cobertura(data):
     del data["asignaciones"][0]
     assert_rejected(data, "RN-04")
