@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -42,6 +43,25 @@ def test_cuadrante_real_cumple_reglas(data):
         )
         == 38
     )
+
+
+@pytest.fixture
+def proyecto_cli(data, tmp_path, monkeypatch):
+    proyecto = (tmp_path / "proyecto").resolve()
+    archivo = proyecto / "data/demo/cuadrante.json"
+    archivo.parent.mkdir(parents=True)
+    archivo.write_text(json.dumps(data), encoding="utf-8")
+    monkeypatch.setattr(validator, "ROOT", proyecto)
+    return proyecto
+
+
+def test_el_comprobador_rechaza_un_archivo_fuera_del_proyecto(proyecto_cli, monkeypatch, capsys):
+    archivo = proyecto_cli.parent / "cuadrante.json"
+    archivo.write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["validar_cuadrante.py", str(archivo)])
+
+    assert validator.main() == 1
+    assert "La ruta debe estar dentro del proyecto." in capsys.readouterr().out
 
 
 def test_falta_cobertura(data):
