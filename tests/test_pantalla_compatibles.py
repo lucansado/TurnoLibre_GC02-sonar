@@ -37,6 +37,15 @@ def filas(contenido):
                       contenido, re.S)
 
 
+def test_compatibles_solo_admite_get_y_head(client):
+    empleado = entrar(client, "empleado01")
+    url = reverse("compatibles")
+    assert empleado.head(url, NOVIEMBRE).status_code == 200
+    respuesta = empleado.post(url)
+    assert respuesta.status_code == 405
+    assert respuesta["Allow"] == "GET, HEAD"
+
+
 def test_ac01_lista_de_companeros_compatibles(client):
     contenido = entrar(client, "empleado01").get(reverse("compatibles"), NOVIEMBRE).content.decode()
     nombres = {nombre for *_, nombre in filas(contenido)}

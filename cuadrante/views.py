@@ -75,6 +75,7 @@ def comienzo(dia):
 
 
 @login_required
+@require_safe
 def compatibles(request):
     """Turnos futuros de compañeros de la misma categoría y servicio (US-006, RN-03)."""
     primero = mes_pedido(request.GET.get("mes"))
