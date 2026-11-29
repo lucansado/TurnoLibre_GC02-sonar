@@ -31,6 +31,14 @@ def filas(respuesta):
     return re.findall(r"<tr>\s*<td>", respuesta.content.decode())
 
 
+def test_calendario_solo_admite_get_y_head(empleado01):
+    url = reverse("calendario")
+    assert empleado01.head(url, NOVIEMBRE).status_code == 200
+    respuesta = empleado01.post(url)
+    assert respuesta.status_code == 405
+    assert respuesta["Allow"] == "GET, HEAD"
+
+
 def test_ac01_lista_del_mes_con_fecha_franja_y_servicio(empleado01):
     respuesta = empleado01.get(reverse("calendario"), NOVIEMBRE)
     contenido = respuesta.content.decode()
